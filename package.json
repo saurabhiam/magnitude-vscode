@@ -1,0 +1,153 @@
+{
+  "name": "magnitude-vscode-provider",
+  "displayName": "Magnitude Provider for GitHub Copilot",
+  "description": "Use local models served by Magnitude (magnitude.dev) in VS Code chat and GitHub Copilot.",
+  "version": "0.1.0",
+  "publisher": "magnitude-vscode",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saurabhiam/magnitude-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/saurabhiam/magnitude-vscode/issues"
+  },
+  "homepage": "https://github.com/saurabhiam/magnitude-vscode#readme",
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "magnitude",
+    "copilot",
+    "byok",
+    "local",
+    "llm",
+    "openai-compatible",
+    "ollama",
+    "llama",
+    "vscode-extension",
+    "local-ai"
+  ],
+  "activationEvents": [
+    "onLanguageModelChatProvider:magnitude"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "magnitude",
+        "displayName": "Magnitude",
+        "icon": "$(zap)",
+        "configuration": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "title": "Magnitude URL",
+              "default": "http://127.0.0.1:10100",
+              "description": "Base URL of the Magnitude service. A URL copied from Magnitude, including /inference/v1, is accepted."
+            },
+            "apiKey": {
+              "type": "string",
+              "title": "API Key",
+              "secret": true,
+              "description": "Magnitude network access key. Only required when Magnitude runs on another device with network access enabled."
+            },
+            "headers": {
+              "type": "object",
+              "title": "Headers",
+              "default": {},
+              "description": "Additional HTTP headers sent to Magnitude.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "models": {
+              "type": "array",
+              "title": "Models",
+              "description": "Optional model IDs or display names to expose from this Magnitude server. When omitted, all models returned by Magnitude are exposed.",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "configuration": {
+      "title": "Magnitude",
+      "properties": {
+        "magnitude.endpoint": {
+          "type": "string",
+          "default": "http://127.0.0.1:10100",
+          "scope": "machine-overridable",
+          "markdownDescription": "Base URL of the Magnitude service. A URL copied from Magnitude (including `/inference/v1`) is accepted. Provider configuration from **Manage Models** takes precedence."
+        },
+        "magnitude.headers": {
+          "type": "object",
+          "default": {},
+          "scope": "application",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "Additional HTTP headers sent to Magnitude for model discovery and chat requests."
+        },
+        "magnitude.inferenceTimeoutMinutes": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 60,
+          "scope": "window",
+          "description": "Maximum time to wait for Magnitude to start responding to a chat request. Loading a model on first use can take several minutes. Cancelling chat stops the request immediately."
+        },
+        "magnitude.reasoningEffortOverrides": {
+          "type": "object",
+          "default": {},
+          "scope": "window",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "Fallback reasoning effort per model (`model ID` or display name to a value such as `\"high\"` or `\"none\"`). Prefer the **Effort Level** picker in the model picker when available; values the model does not support are ignored."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "magnitude.refreshModels",
+        "title": "Refresh Models",
+        "category": "Magnitude",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "magnitude.showStatus",
+        "title": "Show Server Status",
+        "category": "Magnitude"
+      },
+      {
+        "command": "magnitude.showLog",
+        "title": "Show Log",
+        "category": "Magnitude"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node --test out/test/*.test.js",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies",
+    "publish:marketplace": "vsce publish --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.106.0",
+    "typescript": "^5.9.0",
+    "@vscode/vsce": "^4.1.1"
+  }
+}

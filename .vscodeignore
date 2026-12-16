@@ -1,0 +1,13 @@
+.vscode-test
+src
+out/test
+scripts
+tsconfig.json
+*.ts
+*.map
+.gitignore
+.vscode
+.github
+PUBLISHING.md
+*.vsix
+media/icon.svg
