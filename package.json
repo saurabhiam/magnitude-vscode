@@ -31,7 +31,8 @@
     "ollama",
     "llama",
     "vscode-extension",
-    "local-ai"
+    "local-ai",
+    "language-models"
   ],
   "activationEvents": [
     "onLanguageModelChatProvider:magnitude"

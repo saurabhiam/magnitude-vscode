@@ -1,4 +1,8 @@
-# Magnitude Provider for GitHub Copilot
+<p align="center">
+  <img src="media/icon.png" alt="Magnitude Provider for GitHub Copilot" width="128" height="128">
+</p>
+
+<h1 align="center">Magnitude Provider for GitHub Copilot</h1>
 
 Use models served by your local [Magnitude](https://magnitude.dev) instance directly inside VS Code Chat and GitHub Copilot Chat.
 
