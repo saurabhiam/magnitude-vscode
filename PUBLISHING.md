@@ -54,38 +54,49 @@ git push -u origin HEAD:main
 
 The `origin` remote is already configured as <https://github.com/saurabhiam/magnitude-vscode.git>.
 
-## 4. Authenticate with the Marketplace
+## 4. Configure Trusted Publishing
 
 Confirm that the publisher ID `magnitude-vscode` exists at <https://marketplace.visualstudio.com/manage>. If you use a different publisher ID, update `"publisher"` in `package.json` and the extension ID in `README.md`.
 
-Create a Personal Access Token in Azure DevOps with **Marketplace > Manage** scope, then log in:
+Create a Trusted Publishing policy for the release workflow:
 
-```bash
-npx vsce login magnitude-vscode
-```
+1. Open the **magnitude-vscode** publisher in the Marketplace management page.
+2. Select **Trusted Publishing** → **Create**.
+3. Use these values:
+   - **Policy name:** `Release workflow`
+   - **Repository owner:** `saurabhiam`
+   - **Repository:** `magnitude-vscode`
+   - **Workflow:** `publish.yml`
+   - **Environment:** `production`
+4. Select **Create**.
 
-Or pass the token through the `VSCE_PAT` environment variable:
+No PAT or `VSCE_PAT` secret is needed. The publish workflow requests a short-lived GitHub OIDC token and exchanges it for a temporary Marketplace credential.
 
-```bash
-export VSCE_PAT="<your-token>"
-```
+The workflow declares `environment: production`, which must match the policy. Create the environment under **Settings → Environments** in GitHub if it does not exist. Add required reviewers there if you want the publish job to wait for approval.
+
+Note: for a private repository, run the workflow within 48 hours of creating the policy. The first successful token exchange permanently activates the policy.
 
 ## 5. Publish
 
-First release:
+The publish workflow runs on any `v*` tag or can be started manually from GitHub Actions:
 
 ```bash
-npm run publish:marketplace -- -p "$VSCE_PAT"
+git tag v0.1.0
+git push origin v0.1.0
 ```
+
+Or open **Actions** → **Publish** → **Run workflow** and enter the tag (`v0.1.0`).
+
+The workflow checks that the tag matches `package.json` version, runs `npm test`, and publishes with `npx vsce publish --oidc --no-dependencies`.
 
 Future releases:
 
 1. Bump `version` in `package.json` (for example `npm version patch`).
 2. Add the release notes to `CHANGELOG.md`.
-3. Run `npm test && npm run package`.
-4. Run `npm run publish:marketplace -- -p "$VSCE_PAT"` or upload the VSIX manually from the Marketplace management page.
+3. Commit and push the changes.
+4. Push the matching tag, for example `git tag v0.1.1 && git push origin v0.1.1`.
 
-`npm run publish:marketplace` runs `vsce publish --no-dependencies`. The `vscode:prepublish` script compiles TypeScript before packaging.
+The `vscode:prepublish` script compiles TypeScript before packaging.
 
 ## Optional: Open VSX
 
@@ -104,5 +115,6 @@ npx ovsx publish ./magnitude-vscode-provider-0.1.0.vsix -p "$OVSX_PAT"
 - [x] `npm test` passes
 - [x] VSIX installed in VS Code Personal and smoke-tested against Magnitude
 - [ ] Repository pushed to GitHub
-- [ ] Publisher registered and `vsce login magnitude-vscode` completed
+- [ ] Publisher registered and Trusted Publishing policy created for `publish.yml`
+- [ ] Release tag matches `package.json` version
 - [ ] `npx vsce ls --no-dependencies` shows no tests, sources or `PUBLISHING.md`
